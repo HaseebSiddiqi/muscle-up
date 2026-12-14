@@ -2,12 +2,14 @@ import { useState, useEffect} from "react";
 import Calendar from "react-calendar";
 import { useUnits } from "../contexts/unitContext";
 import { apiFetch } from "./apiClient.js";
+import useNotesKeyboardPosition from "./useNotesKeyboardPosition";
 
 export default function ViewWorkouts({
     viewWorkouts,
     updateWorkouts,
     refreshKey
 }) {
+    useNotesKeyboardPosition(".workout-log-table--history");
     const {
         weightUnit,
         distanceUnit,
@@ -549,7 +551,6 @@ export default function ViewWorkouts({
                                                 <col />
                                                 <col />
                                                 <col />
-                                                <col />
                                             </colgroup>
                                             <tbody>
                                                 <tr>
@@ -571,9 +572,6 @@ export default function ViewWorkouts({
                                                         Rounds
                                                     </th>
 
-                                                    <th>
-                                                        Notes
-                                                    </th>
                                                 </tr>
 
                                                 {nonCardioExercises.map(
@@ -977,40 +975,6 @@ export default function ViewWorkouts({
                                                                         </td>
                                                                     )}
 
-                                                                {index ===
-                                                                    0 && (
-                                                                        <td
-                                                                            className="notes"
-                                                                            rowSpan={
-                                                                                nonCardioExercises.length
-                                                                            }
-                                                                        >
-                                                                            {editing ? (
-                                                                                <textarea
-                                                                                    className="textarea"
-                                                                                    value={
-                                                                                        editWorkouts?.notes ??
-                                                                                        ""
-                                                                                    }
-                                                                                    onChange={e => {
-                                                                                        const copy =
-                                                                                            structuredClone(
-                                                                                                editWorkouts
-                                                                                            );
-
-                                                                                        copy.notes =
-                                                                                            e.target.value;
-
-                                                                                        setEditWorkouts(
-                                                                                            copy
-                                                                                        );
-                                                                                    }}
-                                                                                />
-                                                                            ) : (
-                                                                                w.notes
-                                                                            )}
-                                                                        </td>
-                                                                    )}
                                                             </tr>
                                                         );
                                                     }
@@ -1240,18 +1204,25 @@ export default function ViewWorkouts({
                                                                         </div>
                                                                     </div>
                                                                 </td>
-                                                                <td aria-hidden="true" />
                                                             </tr>
                                                         );
                                                     }
                                                 )}
 
-                                                <tr className="duration-row">
-                                                    <td colSpan={99}>
+{(editing || w.notes) && (
+  <tr className="workout-notes-row"><td colSpan={4}>
+    <div className="workout-notes workout-notes--history">
+      {editing && <div className="workout-notes__title">Notes <span aria-hidden="true">✏️</span></div>}
+      {editing ? <textarea className="textarea" aria-label="Workout notes" maxLength={400} placeholder="Add workout notes..." value={editWorkouts?.notes ?? ""} onChange={e => { let lineBreaks = 0; const notes = e.target.value.replace(/\n/g, () => ++lineBreaks <= 6 ? "\n" : ""); setEditWorkouts({ ...editWorkouts, notes }); }} /> : <div className="workout-notes__text">{w.notes}</div>}
+    </div>
+  </td></tr>
+)}
+<tr className="duration-row">
+                                                    <td colSpan={4}>
                                                         {editing ? (
                                                             <>
-                                                                Workout
-                                                                Duration:
+                                                                <span className="duration-row__icon">⏱</span>
+                                                                <span className="duration-row__label">Workout Duration</span>
 
                                                                 <input
                                                                     className="no-spinner"
@@ -1284,7 +1255,7 @@ export default function ViewWorkouts({
                                                                     }
                                                                 />
 
-                                                                mins
+                                                                <span className="duration-row__label">mins</span>
                                                             </>
                                                         ) : (
                                                             <>
@@ -1304,11 +1275,12 @@ export default function ViewWorkouts({
                                                                 </span>
                                                             </>
                                                         )}
+
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td colSpan={99}>
+                                                    <td colSpan={4}>
                                                         <div className="SetControls">
                                                             
                                                             <button
@@ -1376,13 +1348,13 @@ export default function ViewWorkouts({
 
                                 return (
                                     <table
-                                        className="addWorkoutTable workout-log-table workout-log-table--history"
+                                        className={`addWorkoutTable workout-log-table workout-log-table--history${w.exercises.some(ex => ex.type !== "cardio") ? "" : " cardio-only-table"}`}
                                         key={
                                             w.workoutId
                                         }
                                     >
                                         <tbody>
-                                            <tr>
+                                            <tr className={!w.exercises.some(ex => ex.type !== "cardio") ? "cardio-only-header" : undefined}>
                                                 <th>
                                                     {
                                                         w.workoutName
@@ -1419,13 +1391,10 @@ export default function ViewWorkouts({
                                                             3
                                                         }
                                                     >
-                                                        Stats
+                                                        <span>Cardio Stats</span>
                                                     </th>
                                                 )}
 
-                                                <th>
-                                                    Notes
-                                                </th>
                                             </tr>
 
                                             {displayExercises.map(
@@ -2097,51 +2066,25 @@ export default function ViewWorkouts({
                                                                 </td>
                                                             )}
 
-                                                            {i ===
-                                                                0 && (
-                                                                    <td
-                                                                        className="notes"
-                                                                        rowSpan={
-                                                                            displayExercises.length
-                                                                        }
-                                                                    >
-                                                                        {editing ? (
-                                                                            <textarea
-                                                                                className="textarea"
-                                                                                value={
-                                                                                    editWorkouts.notes ??
-                                                                                    ""
-                                                                                }
-                                                                                onChange={e => {
-                                                                                    const copy =
-                                                                                        structuredClone(
-                                                                                            editWorkouts
-                                                                                        );
-
-                                                                                    copy.notes =
-                                                                                        e.target.value;
-
-                                                                                    setEditWorkouts(
-                                                                                        copy
-                                                                                    );
-                                                                                }}
-                                                                            />
-                                                                        ) : (
-                                                                            w.notes
-                                                                        )}
-                                                                    </td>
-                                                                )}
                                                         </tr>
                                                     );
                                                 }
                                             )}
 
-                                            <tr className="duration-row">
-                                                <td colSpan={99}>
+{(editing || w.notes) && (
+  <tr className="workout-notes-row"><td colSpan={4}>
+    <div className="workout-notes workout-notes--history">
+      {editing && <div className="workout-notes__title">Notes <span aria-hidden="true">✏️</span></div>}
+      {editing ? <textarea className="textarea" aria-label="Workout notes" maxLength={400} placeholder="Add workout notes..." value={editWorkouts?.notes ?? ""} onChange={e => { let lineBreaks = 0; const notes = e.target.value.replace(/\n/g, () => ++lineBreaks <= 6 ? "\n" : ""); setEditWorkouts({ ...editWorkouts, notes }); }} /> : <div className="workout-notes__text">{w.notes}</div>}
+    </div>
+  </td></tr>
+)}
+<tr className="duration-row">
+                                                <td colSpan={4}>
                                                     {editing ? (
                                                         <>
-                                                            Workout
-                                                            Duration:
+                                                            <span className="duration-row__icon">⏱</span>
+                                                            <span className="duration-row__label">Workout Duration</span>
 
                                                             <input
                                                                 className="no-spinner"
@@ -2175,7 +2118,7 @@ export default function ViewWorkouts({
                                                                 }
                                                             />
 
-                                                            mins
+                                                            <span className="duration-row__label">mins</span>
                                                         </>
                                                     ) : (
                                                         <>
@@ -2195,11 +2138,12 @@ export default function ViewWorkouts({
                                                             </span>
                                                         </>
                                                     )}
+
                                                 </td>
                                             </tr>
 
                                             <tr>
-                                                <td colSpan={99}>
+                                                <td colSpan={4}>
                                                     <div className="SetControls">
                                                         
 

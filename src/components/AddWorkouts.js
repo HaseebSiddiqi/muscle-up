@@ -1,6 +1,7 @@
 import { useState, useEffect, Fragment, useRef } from "react";
 import { apiFetch } from "./apiClient.js";
 import { useUnits } from "../contexts/unitContext";
+import useNotesKeyboardPosition from "./useNotesKeyboardPosition";
 
 const WORKOUT_API =
     "https://workouttracker-production-4d3e.up.railway.app/workoutLogs";
@@ -294,6 +295,7 @@ export default function Add_workouts({
         useState(null);
 
     const durationRef = useRef(null);
+    useNotesKeyboardPosition(".workout-log-table--entry");
 
     /* ========================================================
        SHARED STATE HELPERS
@@ -393,9 +395,11 @@ export default function Add_workouts({
     };
 
     const updateNotes = value => {
+        let lineBreaks = 0;
+        const limitedNotes = value.replace(/\n/g, () => ++lineBreaks <= 6 ? "\n" : "");
         updateWorkout(prev => ({
             ...prev,
-            notes: value
+            notes: limitedNotes
         }));
     };
 
@@ -625,7 +629,7 @@ export default function Add_workouts({
             if (
                 exercises.length === 0 ||
                 exercises.every(
-                    ex => ex.sets.length >= 3
+                    ex => ex.sets.length >= 4
                 )
             ) {
                 return prev;
@@ -941,13 +945,15 @@ export default function Add_workouts({
        NOTES
        ======================================================== */
 
-    const renderNotes = rowSpan => (
-        <td
-            className="notes"
-            rowSpan={rowSpan}
-        >
+    const renderNotes = () => (
+        <tr className="workout-notes-row"><td colSpan={4}>
+          <details className="workout-notes">
+            <summary><span>Notes{newWorkout.notes ? " •" : ""}</span><span className="workout-notes__indicators" aria-hidden="true">✏️</span></summary>
+            <div className="workout-notes__editor">
             <textarea
                 className="textarea"
+                aria-label="Workout notes"
+                maxLength={400}
                 placeholder={
                     latestWorkout?.notes ??
                     "Workout notes..."
@@ -959,7 +965,9 @@ export default function Add_workouts({
                     )
                 }
             />
-        </td>
+            </div>
+          </details>
+        </td></tr>
     );
 
     /* ========================================================
@@ -1147,30 +1155,25 @@ export default function Add_workouts({
             nonCardioExercises.length > 0;
 
         return (
-            <table className="addWorkoutTable addWorkoutTable--rounds workout-log-table workout-log-table--entry">
+            <table className={`addWorkoutTable addWorkoutTable--rounds workout-log-table workout-log-table--entry${hasRoundExercises ? "" : " cardio-only-table"}`}>
                 <colgroup>
-                    <col />
                     <col />
                     <col />
                     <col />
                     <col />
                 </colgroup>
                 <tbody>
-                    <tr>
-                        <th>
-                            {newWorkout.workoutName}
-                        </th>
-
+                    <tr className={!hasRoundExercises ? "cardio-only-header" : undefined}>
+                        <th>{newWorkout.workoutName}</th>
                         {hasRoundExercises ? (
                             <>
                                 <th className="per-round-header" colSpan={2}>Per Round</th>
                                 <th className="round-count-header">Rounds</th>
                             </>
                         ) : (
-                            <th colSpan={3}>Cardio Stats</th>
+                            <th colSpan={3}><span>Cardio Stats</span></th>
                         )}
 
-                        <th>Notes</th>
                     </tr>
 
                     {nonCardioExercises.map(
@@ -1251,13 +1254,6 @@ export default function Add_workouts({
                                             </td>
                                         )}
 
-                                    {exercise ===
-                                        nonCardioExercises[0] &&
-                                        renderNotes(
-                                            newWorkout
-                                                .exercises
-                                                .length
-                                        )}
                                 </tr>
                             );
                         }
@@ -1302,21 +1298,16 @@ export default function Add_workouts({
                                         )}
                                     </td>
 
-                                    {!hasRoundExercises &&
-                                        exercise ===
-                                        cardioExercises[0] &&
-                                        renderNotes(
-                                            cardioExercises.length
-                                        )}
                                 </tr>
                             );
                         }
                     )}
 
+                    {renderNotes()}
                     <tr>
                         <td
                             className="submitbtn"
-                            colSpan={5}
+                            colSpan={4}
                         >
                             <button
                                 onClick={
@@ -1517,9 +1508,9 @@ export default function Add_workouts({
             Boolean(firstNonCardio);
 
         return (
-            <table className="addWorkoutTable workout-log-table workout-log-table--entry">
+            <table className={`addWorkoutTable workout-log-table workout-log-table--entry${hasNonCardio ? "" : " cardio-only-table"}`}>
                 <tbody>
-                    <tr>
+                    <tr className={!hasNonCardio ? "cardio-only-header" : undefined}>
                         <th>
                             {newWorkout.workoutName}
                         </th>
@@ -1543,11 +1534,10 @@ export default function Add_workouts({
                             </th>
                         ) : (
                             <th colSpan={3}>
-                                Stats
+                                <span>Cardio Stats</span>
                             </th>
                         )}
 
-                        <th>Notes</th>
                     </tr>
 
                     {displayExercises.map(
@@ -1634,10 +1624,6 @@ export default function Add_workouts({
                                             </td>
                                         )}
 
-                                        {i === 0 &&
-                                            renderNotes(
-                                                displayExercises.length
-                                            )}
 
                                     </tr>
                                 </Fragment>
@@ -1645,9 +1631,10 @@ export default function Add_workouts({
                         }
                     )}
 
+                    {renderNotes()}
                     {hasNonCardio && (
                         <tr>
-                            <td colSpan={5}>
+                            <td colSpan={4}>
                                 <div className="SetControls">
 
                                   
@@ -1676,7 +1663,7 @@ export default function Add_workouts({
                     <tr>
                         <td
                             className="submitbtn"
-                            colSpan={5}
+                            colSpan={4}
                         >
                             <button
                                 onClick={

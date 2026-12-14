@@ -1,11 +1,10 @@
-/* Theme variables */
+/* Theme variables: page, table, and accent colors */
 :root {
   --calendar-inline-padding: 14px;
   --bg-main: #fdfdfd;
   --text-main: #0f172a;
-  
+
   --primary-hover: #ea580c;
- 
   --secondary-hover: #0284c7;
   --boarder-color: #1e1f1f;
   --header-text: #ffffff;
@@ -22,10 +21,7 @@
   --primary: #f97316;
   --secondary: #0ea5e9;
   --success: #22c55e;
-  /* green */
-
   --danger: #ef4444;
-  /* red */
   --purple: #a855f7;
   --yellow: #ffcc00;
   --pink: #ec4899;
@@ -1657,7 +1653,7 @@ td.spanrow2 {
   border-radius: 6px;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-main);
   background-color: white;
   font-family: inherit;
   transition: all 0.15s ease;
@@ -1845,7 +1841,7 @@ td.exercise-name-cell {
   align-items: center;
   justify-content: center;
   height: 100%;
-  min-height: 40px;
+  min-height: 60px;
   padding: 0 10px;
 }
 
@@ -1957,7 +1953,7 @@ td.exercise-name-cell {
 }
 
 .cardio-cell {
-  min-width: 450px;
+  min-width: 600px;
   width: 100%;
 }
 
@@ -1966,6 +1962,11 @@ td.exercise-name-cell {
   display: flex;
   justify-content: space-around;
   align-items: center;
+}
+
+/* Balance the exercise-name column with matching space after the stats. */
+.cardio-only-table .cardio-inputs {
+  width: calc(100% - 150px);
 }
 
 .cardio-inputs input {
@@ -2008,7 +2009,18 @@ td.exercise-name-cell {
 }
 
 .inputWithUnit .inputValue {
-  min-height: 40px;
+  min-height: 60px;
+}
+
+/* Keep unit labels above an equally sized editable or displayed value. */
+.workout-log-table .inputWithUnit > .unit {
+  height: auto;
+  flex: none;
+}
+
+.workout-log-table .inputWithUnit > input {
+  min-height: 60px;
+  height: auto;
 }
 
 .duration-input {
@@ -2030,6 +2042,7 @@ td.exercise-name-cell {
   width: 100%;
   text-align: center;
   height: 100%;
+  min-height: 60px;
 }
 
 .duration-value {
@@ -2110,6 +2123,175 @@ td.exercise-name-cell {
   font-size: 1.25rem;
 }
 
+.workout-log-table .workout-notes-row td {
+  padding: 0 !important;
+  text-align: left;
+}
+
+.workout-notes {
+  padding: 0;
+  background: transparent;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.workout-notes summary,
+.workout-notes__title {
+  position: relative;
+  color: #475569;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.workout-notes summary {
+  cursor: pointer;
+  color: #64748b;
+  padding: 8px 20px;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.workout-notes summary::-webkit-details-marker { display: none; }
+.workout-notes__indicators { opacity: 0.65; }
+.workout-notes__indicators::after {
+  content: "▸";
+  display: inline-block;
+  margin-left: 4px;
+  color: #64748b;
+}
+.workout-notes[open] .workout-notes__indicators::after { transform: rotate(90deg); }
+
+.workout-notes--history {
+  margin: 0;
+  padding: 12px 20px 14px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.workout-notes--history .workout-notes__text {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-top: 0;
+  max-height: 120px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.workout-notes__title {
+  color: #64748b;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .workout-notes summary,
+  .workout-notes__title {
+    font-size: 1.3rem;
+  }
+
+  .workout-log-table--entry .workout-notes summary {
+    font-size: 1.12rem;
+  }
+
+  .addWorkoutTable.workout-log-table--entry .workout-notes summary span {
+    font-size: inherit;
+  }
+}
+
+.workout-notes__title span {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 0.95rem;
+  opacity: 0.55;
+}
+
+.workout-notes summary:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 4px;
+}
+
+.workout-log-table .workout-notes .textarea {
+  display: block;
+  width: calc(100% - 32px);
+  min-height: 120px;
+  height: 120px;
+  max-height: 120px;
+  margin: 12px 16px 16px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  resize: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.workout-log-table--entry .workout-notes__editor {
+  max-height: 148px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+
+.workout-log-table .workout-notes--history .textarea {
+  width: 100%;
+  margin: 10px 0 0;
+}
+
+.workout-notes__text {
+  margin-top: 8px;
+  color: #334155;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cardio-only-header {
+  position: relative;
+}
+
+.cardio-only-header th:last-child > span {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.workout-notes__text--empty {
+  display: inline;
+  margin-left: 10px;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.workout-notes__title:has(+ .workout-notes__text--empty) {
+  display: inline;
+}
+
 /* ============================================================================
    CREATE WORKOUT COMPONENT STYLES
    (Previously in CreateWorkouts.css - merged into unified stylesheet)
@@ -2158,7 +2340,7 @@ td.exercise-name-cell {
   border-radius: 8px;
   font-size: 1.2rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--text-main);
   background-color: #f8fafc;
   font-family: inherit;
   transition: all 0.2s ease;
@@ -2250,7 +2432,7 @@ td.exercise-name-cell {
   border-radius: 6px;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-main);
   background-color: white;
   font-family: inherit;
   transition: all 0.15s ease;
@@ -2259,7 +2441,7 @@ td.exercise-name-cell {
 
 .exercise-name-input:focus {
   outline: none;
-  border-color: #0ea5e9;
+  border-color: var(--secondary);
   background-color: #f0f9ff;
   box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.08);
 }
@@ -2285,7 +2467,7 @@ td.exercise-name-cell {
   border-radius: 6px;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-main);
   background-color: white;
   font-family: inherit;
   cursor: pointer;
@@ -2296,7 +2478,7 @@ td.exercise-name-cell {
 
 .exercise-type-select:focus {
   outline: none;
-  border-color: #0ea5e9;
+  border-color: var(--secondary);
   background-color: #f0f9ff;
   
 
@@ -2978,7 +3160,7 @@ td.exercise-name-cell {
   text-align: center;
   font-size: 3rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-main);
   font-family: inherit;
   padding: 5px;
 }
@@ -3781,7 +3963,7 @@ td.exercise-name-cell {
   letter-spacing: -0.03em;
   margin-bottom: 20px;
   line-height: 1.15;
-  color: #0f172a;
+  color: var(--text-main);
 }
 
 .text-gradient {
@@ -3985,7 +4167,7 @@ td.exercise-name-cell {
   font-size: 2.2rem;
   font-weight: 800;
   line-height: 1.15;
-  color: #0f172a;
+  color: var(--text-main);
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -4191,6 +4373,7 @@ td.exercise-name-cell {
   text-align: center !important;
   vertical-align: middle !important;
 }
+
 
 .duration-row__icon {
   font-size: 0.95rem;
@@ -5125,8 +5308,8 @@ td.exercise-name-cell {
 
 .addWorkoutTable th.sets-header,
 .addWorkoutTable td.sets-cell {
-  width: 450px;
-  min-width: 450px;
+  width: 600px;
+  min-width: 600px;
   padding: 0 !important;
   
 }
@@ -5447,7 +5630,8 @@ body.welcome-page {
 .btn.btn-secondary, 
 .google-button, 
 .site-brand, 
-.nav-welcome {
+.nav-welcome,
+.workout-notes summary {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
