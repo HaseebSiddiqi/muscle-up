@@ -1085,7 +1085,7 @@ td.spanrow2 {
 }
 
 .calendar-container {
-  width: 95%;
+  width: 100%;
   max-width: 650px;
   margin: 0 auto;
   display: flex;
@@ -1566,7 +1566,7 @@ td.spanrow2 {
   width: 770px;
   max-width: 100%;
   margin: 0 auto;
-  padding: 0.5rem;
+  padding: 0.5rem 0;
   background-color: transparent !important;
   box-shadow: none !important;
   border: none !important;
@@ -3637,10 +3637,40 @@ td.exercise-name-cell {
   margin-bottom: 25px !important;
 }
 
+.metrics-chart-container {
+  margin-top: 24px;
+  padding: 16px !important;
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  background: #f8fafc !important;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s !important;
+}
+
 .metrics-chart-container h3 {
+  /* A chart title is a compact label, distinct from the full card heading. */
+  display: table;
+  position: relative;
+  margin: 20px auto 14px !important;
+  padding: 0 6px 10px;
   text-align: center !important;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #dbe3ec;
+  font-size: 1.08rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.005em;
+  color: #1e293b !important;
+  border-bottom: 0;
+}
+
+.metrics-chart-container h3::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  left: 6px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7dd3fc, var(--secondary), #7dd3fc);
 }
 
 /* Individual Metric Cards */
@@ -3665,7 +3695,8 @@ td.exercise-name-cell {
     box-shadow 0.2s !important;
 }
 
-.metric-stat-card:hover {
+.metric-stat-card:hover,
+.metrics-chart-container:hover {
   border-color: var(--secondary) !important;
   background-color: #f0f9ff !important;
   transform: translateY(-2px) !important;
@@ -3740,16 +3771,17 @@ td.exercise-name-cell {
 
 .distributionGraphButton {
   padding: 7px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-radius: 20px;
-  background: #f8fafc;
-  color: #64748b;
+  background: #ffffff;
+  color: #334155;
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3773,11 +3805,50 @@ td.exercise-name-cell {
   transform: scale(1.05);
 }
 
-/* The cards keep their 30px inset on iPhone SE-width screens. Remove only
-   the filter row's extra side padding so all four period controls stay inline. */
-@media (max-width: 400px) {
+.distributionGraphButton.selected {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+/* Compact controls before a phone becomes too narrow for the four labels. */
+@media (max-width: 480px) {
+  .metrics-chart-container {
+    padding-right: 10px !important;
+    padding-left: 10px !important;
+  }
+
   .distributionGrapButtonRow {
+    gap: 3px;
     padding-inline: 0;
+    flex-wrap: nowrap;
+  }
+
+  .distributionGraphButton {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 3px;
+    font-size: 0.9rem;
+  }
+
+  .distributionGraphButton.selected {
+    /* The selected color and border are enough feedback at compact widths. */
+    transform: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .metrics-chart-container {
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+
+  .distributionGrapButtonRow {
+    gap: 2px;
+  }
+
+  .distributionGraphButton {
+    padding-inline: 2px;
   }
 }
 
@@ -3790,16 +3861,17 @@ td.exercise-name-cell {
 
 .year-button{
   padding: 7px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #cbd5e1;
   border-radius: 20px;
-  background: #f8fafc;
-  color: #64748b;
+  background: #ffffff;
+  color: #334155;
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 
@@ -6031,12 +6103,6 @@ body.welcome-page {
   width: 270px;
 }
 
-/* Give the Add Workout date the same quiet heading divider used elsewhere. */
-.addWorkout .workout-date-picker {
-  padding-bottom: 12px;
-  border-bottom: 2px solid #cbd5e1;
-}
-
 /* Match native selects: the exercise chooser overlays the form and does not
    reflow the rows beneath it. */
 .exercise-input-wrapper.is-open {
@@ -6251,5 +6317,33 @@ body.welcome-page {
   .userStats,
   .dashboard {
     padding-top: 22px !important;
+  }
+}
+
+/* Keep the shared mobile cards comfortable without spending too much of the
+   viewport on side gutters. Add Workout already uses its tighter table inset. */
+@media (max-width: 768px) {
+  .card,
+  .viewWorkouts,
+  .workoutTypes,
+  .createWorkout,
+  .userStats,
+  .dashboard,
+  .welcome-panel {
+    padding-right: 20px !important;
+    padding-left: 20px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .card,
+  .viewWorkouts,
+  .workoutTypes,
+  .createWorkout,
+  .userStats,
+  .dashboard,
+  .welcome-panel {
+    padding-right: 16px !important;
+    padding-left: 16px !important;
   }
 }
