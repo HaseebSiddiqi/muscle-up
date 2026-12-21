@@ -6347,3 +6347,16 @@ body.welcome-page {
     padding-left: 16px !important;
   }
 }
+
+/* Match the Add Workouts card padding at desktop and mobile sizes. */
+@media (min-width: 769px) {
+  .viewWorkouts {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .viewWorkouts {
+    padding: 20px 10px 10px !important;
+  }
+}
