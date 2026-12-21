@@ -4,6 +4,30 @@ import { useUnits } from "../contexts/unitContext";
 import { apiFetch } from "./apiClient.js";
 import useNotesKeyboardPosition from "./useNotesKeyboardPosition";
 
+const EXERCISE_TYPE_LABELS = {
+    weight_reps: "Weighted",
+    reps: "Bodyweight",
+    time: "Duration",
+    cardio: "Cardio"
+};
+
+function ExerciseNameCell({ exercise, showTypeLabel = false }) {
+    return (
+        <td className="exercise-name-cell">
+            <div className="exercise-name-wrapper">
+                {showTypeLabel && (
+                    <div className="unit exercise-type-label">
+                        {EXERCISE_TYPE_LABELS[exercise.type]}
+                    </div>
+                )}
+                <div className="exercise-name-content">
+                    {exercise.name}
+                </div>
+            </div>
+        </td>
+    );
+}
+
 export default function ViewWorkouts({
     viewWorkouts,
     updateWorkouts,
@@ -16,7 +40,8 @@ export default function ViewWorkouts({
         milesToKm,
         lbsToKg,
         convertWorkout,
-        convertWorkoutToSave
+        convertWorkoutToSave,
+        getLocalDate
     } = useUnits();
 
     const [viewCalender, updateCalender] = useState(true);
@@ -32,7 +57,6 @@ export default function ViewWorkouts({
     const [calendarMonth, setCalendarMonth] =
         useState(new Date());
     
-    const {getLocalDate} = useUnits();
     const today = getLocalDate();
 
 
@@ -602,15 +626,10 @@ export default function ViewWorkouts({
                                                                     exerciseIndex
                                                                 }
                                                             >
-                                                                <td className="exercise-name-cell">
-                                                                    <div className="exercise-name-wrapper">
-                                                                        <div className="exercise-name-content">
-                                                                            {
-                                                                                exercise.name
-                                                                            }
-                                                                        </div>
-                                                                    </div>
-                                                                </td>
+                                                                <ExerciseNameCell
+                                                                    exercise={exercise}
+                                                                    showTypeLabel={showUnits}
+                                                                />
 
                                                                 <td
                                                                     className="per-round-cell"
@@ -1005,13 +1024,10 @@ export default function ViewWorkouts({
                                                                     exerciseIndex
                                                                 }
                                                             >
-                                                                <td className="exercise-name-cell">
-                                                                    <div className="exercise-name-content">
-                                                                        {
-                                                                            exercise.name
-                                                                        }
-                                                                    </div>
-                                                                </td>
+                                                                <ExerciseNameCell
+                                                                    exercise={exercise}
+                                                                    showTypeLabel={showUnits}
+                                                                />
 
                                                                 <td
                                                                     colSpan={3}
@@ -1345,27 +1361,34 @@ export default function ViewWorkouts({
                                             "cardio"
                                     )?.sets
                                         ?.length || 3;
+                                const hasNonCardio = w.exercises.some(ex => ex.type !== "cardio");
+                                const equalColumnCount = hasNonCardio ? setColumns + 1 : 4;
+                                const nameColumnPercentage = 100 / equalColumnCount;
+                                const detailTrackPercentage = (100 - nameColumnPercentage) / 3;
 
                                 return (
                                     <table
-                                        className={`addWorkoutTable workout-log-table workout-log-table--history${w.exercises.some(ex => ex.type !== "cardio") ? "" : " cardio-only-table"}`}
+                                        className={`addWorkoutTable workout-log-table workout-log-table--history${hasNonCardio ? "" : " cardio-only-table"}`}
                                         key={
                                             w.workoutId
                                         }
+                                        style={{ "--name-column-width": `${nameColumnPercentage}%`, "--details-region-width": `${100 - nameColumnPercentage}%` }}
                                     >
+                                        <colgroup>
+                                            {hasNonCardio ? (
+                                                <>
+                                                    <col style={{ width: `${nameColumnPercentage}%` }} />
+                                                    {Array.from({ length: 3 }).map((_, index) => <col key={index} style={{ width: `${detailTrackPercentage}%` }} />)}
+                                                </>
+                                            ) : (
+                                                Array.from({ length: 4 }).map((_, index) => <col key={index} style={{ width: `${nameColumnPercentage}%` }} />)
+                                            )}
+                                        </colgroup>
                                         <tbody>
                                             <tr className={!w.exercises.some(ex => ex.type !== "cardio") ? "cardio-only-header" : undefined}>
-                                                <th>
-                                                    {
-                                                        w.workoutName
-                                                    }
-                                                </th>
-
-                                                {w.exercises.some(
-                                                    ex =>
-                                                        ex.type !==
-                                                        "cardio"
-                                                ) ? (
+                                                {hasNonCardio ? (
+                                                    <>
+                                                        <th>{w.workoutName}</th>
                                                     <th
                                                         colSpan={3}
                                                         className="sets-header"
@@ -1385,13 +1408,12 @@ export default function ViewWorkouts({
                                                             ))}
                                                         </div>
                                                     </th>
+                                                    </>
                                                 ) : (
                                                     <th
-                                                        colSpan={
-                                                            3
-                                                        }
+                                                        colSpan={4}
                                                     >
-                                                        <span>Cardio Stats</span>
+                                                        {w.workoutName}
                                                     </th>
                                                 )}
 
@@ -1424,13 +1446,10 @@ export default function ViewWorkouts({
                                                                 exerciseIndex
                                                             }
                                                         >
-                                                            <td className="exercise-name-cell">
-                                                                <div className="exercise-name-content">
-                                                                    {
-                                                                        exercise.name
-                                                                    }
-                                                                </div>
-                                                            </td>
+                                                            <ExerciseNameCell
+                                                                exercise={exercise}
+                                                                showTypeLabel={showUnits}
+                                                            />
 
                                                             {exercise.type ===
                                                                 "cardio" ? (
@@ -1657,7 +1676,7 @@ export default function ViewWorkouts({
                                                                             )}
 
                                                                             <span className="unit">
-                                                                                cals
+                                                                                kcal
                                                                             </span>
                                                                         </div>
                                                                     </div>

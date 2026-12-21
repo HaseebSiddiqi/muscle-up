@@ -8,6 +8,7 @@ export default function Create_workouts({ onSuccess, active }) {
 
     const [workouts, setWorkouts] = useState([]);
     const [dropDown, setDropDown] = useState(null);
+    const [typeDropDown, setTypeDropDown] = useState(null);
     const [muscleGroup, setMuscleGroup] = useState(null);
     const [selectedColour, setSelectedColour] = useState("blue");
     const [description, setDescription] = useState("");
@@ -21,6 +22,7 @@ export default function Create_workouts({ onSuccess, active }) {
     useEffect(() => {
         if (active) {
             setDropDown(null);
+            setTypeDropDown(null);
             setMuscleGroup(null);
             setWorkoutNameInput("");
             setExercises([
@@ -33,6 +35,21 @@ export default function Create_workouts({ onSuccess, active }) {
             setSelectedColour("blue");
         }
     }, [active]);
+
+    useEffect(() => {
+        if (dropDown === null && typeDropDown === null) return undefined;
+
+        const closeOnOutsidePress = event => {
+            if (!event.target.closest(".exercise-input-wrapper, .exercise-type-wrapper")) {
+                setDropDown(null);
+                setTypeDropDown(null);
+                setMuscleGroup(null);
+            }
+        };
+
+        document.addEventListener("pointerdown", closeOnOutsidePress);
+        return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+    }, [dropDown, typeDropDown]);
 
     useEffect(() => {
 
@@ -130,8 +147,8 @@ export default function Create_workouts({ onSuccess, active }) {
                     <div className="exercises-list">
                         {exercises.map((exercise, i) => (
                             <div key={i} className="exercise-row">
-                                <div className="exercise-input-wrapper"
-                                    onFocus={() => { setDropDown(i); setMuscleGroup(null); }}
+                                <div className={`exercise-input-wrapper ${dropDown === i ? "is-open" : ""}`}
+                                    onFocus={() => { setDropDown(i); setTypeDropDown(null); setMuscleGroup(null); }}
                                 >
                                     <label>Exercise Name</label>
                                     <input
@@ -180,23 +197,49 @@ export default function Create_workouts({ onSuccess, active }) {
                                     )}
                                 </div>
 
-                                <div className="exercise-type-wrapper">
+                                <div className={`exercise-type-wrapper ${typeDropDown === i ? "is-open" : ""}`}>
                                     <label>Exercise Type</label>
-                                    <select
-                                        value={exercise.type}
-                                        onChange={e => {
-                                            const newExercises = [...exercises];
-                                            newExercises[i].type = e.target.value;
-                                            setExercises(newExercises);
+                                    <button
+                                        type="button"
+                                        className="exercise-type-select"
+                                        aria-expanded={typeDropDown === i}
+                                        onClick={() => {
+                                            setTypeDropDown(current => current === i ? null : i);
+                                            setDropDown(null);
+                                            setMuscleGroup(null);
                                         }}
-                                        className="exercise-type-select">
-
-                                        <option value="weight_reps">Weight + Reps </option>
-                                        <option value="reps">Reps</option>
-                                        <option value="time">Duration (mm:ss)</option>
-                                        <option value="cardio">Cardio</option>
-
-                                    </select>
+                                    >
+                                        {({
+                                            weight_reps: "Weight + Reps",
+                                            reps: "Reps",
+                                            time: "Duration (mm:ss)",
+                                            cardio: "Cardio"
+                                        })[exercise.type]}
+                                    </button>
+                                    {typeDropDown === i && (
+                                        <div className="exercise-selector exercise-type-selector" role="listbox">
+                                            {[
+                                                ["weight_reps", "Weight + Reps"],
+                                                ["reps", "Reps"],
+                                                ["time", "Duration (mm:ss)"],
+                                                ["cardio", "Cardio (time, distance, kcal)"]
+                                            ].map(([value, label]) => (
+                                                <button
+                                                    key={value}
+                                                    type="button"
+                                                    className="list exercise-type-option"
+                                                    onClick={() => {
+                                                        const newExercises = [...exercises];
+                                                        newExercises[i].type = value;
+                                                        setExercises(newExercises);
+                                                        setTypeDropDown(null);
+                                                    }}
+                                                >
+                                                    {label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
 
                                 </div>
                             </div>
@@ -219,8 +262,8 @@ export default function Create_workouts({ onSuccess, active }) {
                         onClick={() => setIsRounds(!isRounds)}
                     >
                         <span>
-                            <span>Sets</span>
-                            <span>Rounds</span>
+                            <span>SETS</span>
+                            <span>ROUNDS</span>
                         </span>
                     </button>
                 </div>

@@ -730,16 +730,41 @@ input[type="date"]:focus {
 
   .react-calendar__navigation {
     gap: 6px;
-    padding: 8px 0;
+    padding: 0 0 6px;
   }
 
   .react-calendar__navigation button {
-    font-size: 1rem;
-    padding: 4px 6px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 4px 8px;
   }
 
-  .react-calendar__navigation__label {
-    font-size: 1rem;
+  .react-calendar__navigation__prev-button,
+  .react-calendar__navigation__next-button {
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+
+  .react-calendar__month-view__weekdays {
+    padding: 4px 0 6px;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  /* Slightly reduce date numerals on compact modern phones while leaving
+     wider devices, such as the Pixel 9, at the default size. */
+  @media (max-width: 400px) {
+    .react-calendar__tile {
+      font-size: 1.3rem;
+    }
+  }
+
+  /* Day numbers stay comfortably inside the compact calendar tiles on
+     smaller phones such as the iPhone SE. */
+  @media (max-width: 380px) {
+    .react-calendar__tile {
+      font-size: 1.15rem;
+    }
   }
 }
 
@@ -866,8 +891,11 @@ input[type="date"]:focus {
 /* Containers */
 .table-container {
   width: 100%;
+  
   display: flex;
   flex-direction: column;
+  position: relative;
+  
   align-items: center;
   gap: 1.5rem;
   margin: 0 auto;
@@ -1176,6 +1204,7 @@ td.spanrow2 {
     margin: 0;
 }
 
+
 .CloseComponent {
     position: absolute;
     right: 0;
@@ -1183,6 +1212,12 @@ td.spanrow2 {
     border: none;
     cursor: pointer;
     font-size: 1.25rem;
+    transform-origin: right center;
+}
+@media (max-width: 768px) {
+    .CloseComponent {
+        font-size: 1rem;
+    }
 }
 @media (hover: hover) and (pointer: fine) {
 .CloseComponent:hover{
@@ -1644,6 +1679,7 @@ td.spanrow2 {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 12px;
 }
 
 .Workout-Description input {
@@ -1953,8 +1989,8 @@ td.exercise-name-cell {
 }
 
 .cardio-cell {
-  min-width: 600px;
-  width: 100%;
+  min-width: var(--details-region-width, 600px);
+  width: var(--details-region-width, 600px);
 }
 
 .cardio-inputs {
@@ -1966,7 +2002,17 @@ td.exercise-name-cell {
 
 /* Balance the exercise-name column with matching space after the stats. */
 .cardio-only-table .cardio-inputs {
-  width: calc(100% - 150px);
+  width: 100%;
+  justify-content: stretch;
+}
+
+.cardio-only-table .cardio-inputs > .inputWithUnit {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cardio-inputs > .inputWithUnit + .inputWithUnit {
+  border-left: 1px solid #e9e8e8;
 }
 
 .cardio-inputs input {
@@ -2311,11 +2357,74 @@ td.exercise-name-cell {
 }
 
 .create-workout-form {
+  position: relative;
   padding: 25px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  overflow: visible;
+  
+}
+
+/* Separate editable fields from the white card without adding visual noise. */
+.create-workout-form .workout-name-input,
+.create-workout-form .exercise-name-input,
+.create-workout-form .exercise-type-select,
+.create-workout-form .Workout-Description input {
+  background-color: #fdfefe;
+  border-color: #cbd5e1;
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.02);
+}
+
+/* Preserve the original, lighter focus treatment for each field type. */
+.create-workout-form .workout-name-input:focus,
+.create-workout-form .Workout-Description input:focus {
+  background-color: white;
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+.create-workout-form .exercise-name-input:focus,
+.create-workout-form .exercise-type-select:focus {
+  background-color: #f0f9ff;
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.08);
+}
+
+/* Keep the close action on the same visual line as the form title. */
+.create-workout-form .form-header {
+  position: relative;
+}
+
+.create-workout-form .form-header h2 {
+  width: 100%;
+}
+
+.create-workout-form .CloseComponent {
+  position: absolute;
+  top: 0.3rem;
+  right: 0;
+  left: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* The wider native date input can otherwise sit over the Add Workout close
+   target. Keep every close control at one shared, clickable layer and size. */
+.CloseComponent,
+.create-workout-form .CloseComponent {
+  font-size: 1rem !important;
+}
+
+.table-container .CloseComponent {
+  z-index: 5;
 }
 
 /* Workout Name Section */
@@ -2375,7 +2484,7 @@ td.exercise-name-cell {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--secondary);
+  border-bottom: 2px solid #dbe3ec;
 }
 
 .exercises-header {
@@ -2490,8 +2599,30 @@ td.exercise-name-cell {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 12px;
   margin: 18px 0;
+}
+
+.Colour-Picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Section dividers belong to the labels they introduce, not below the
+   controls. This keeps each control visually grouped with its heading. */
+.Workout-Description label,
+.workout-type-container label,
+.Colour-Picker label {
+  width: 100%;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  border-bottom: 2px solid #dbe3ec;
+}
+
+.Workout-Description label,
+.Colour-Picker label {
+  text-align: center;
 }
 
 .workout-type-toggle {
@@ -2501,15 +2632,16 @@ td.exercise-name-cell {
   width: 100%;
   height: 44px;
   margin: 0;
-  padding: 4px;
-  border: 1px solid #cbd5e1;
+  padding: 0;
+  border: 1px solid #7dd3fc;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: #eff6ff;
   cursor: pointer;
   transition: all 0.2s ease;
   appearance: none;
   -webkit-appearance: none;
   font-family: inherit;
+  overflow: hidden;
 }
 
 .workout-type-toggle > span {
@@ -2529,23 +2661,23 @@ td.exercise-name-cell {
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  font-weight: 500;
-  color: #64748b;
+  font-weight: 600;
+  color: #475569;
   transition: color 0.2s ease;
 }
 
 .workout-type-toggle::before {
   content: "";
   position: absolute;
-  top: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
-  height: calc(100% - 8px);
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
   box-sizing: border-box;
-  border-radius: 6px;
-  background: white;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  border-radius: 0;
+  background: var(--secondary);
+  border: 0;
+  box-shadow: none;
   transition: transform 0.25s ease;
 }
 
@@ -2555,15 +2687,15 @@ td.exercise-name-cell {
 
 .workout-type-toggle:not(.rounds) > span > span:first-child,
 .workout-type-toggle.rounds > span > span:last-child {
-  color: #1e293b;
-  font-weight: 600;
+  color: white;
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
 
 .workout-type-toggle:hover {
-  border-color: #94a3b8;
-  background: #e2e8f0;
+  border-color: #0284c7;
+  background: #e0f2fe;
 }
 }
 
@@ -2673,8 +2805,7 @@ td.exercise-name-cell {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 2px solid #e2e8f0;
+  padding-top: 0;
 }
 
 .form-controls .addButton,
@@ -2750,7 +2881,6 @@ td.exercise-name-cell {
 /* Form Submit Section */
 .form-submit {
   padding-top: 8px;
-  border-top: 2px solid #e2e8f0;
 }
 
 .form-submit button {
@@ -3104,7 +3234,7 @@ td.exercise-name-cell {
 }
 
 .userStats {
-  padding: 30px;
+  padding: 20px;
   margin: 15px auto;
   width: 100%;
   max-width: 813px;
@@ -3122,7 +3252,7 @@ td.exercise-name-cell {
   margin-top: 0 !important;
   margin-bottom: 25px !important;
 
-  border-bottom: 2px solid #f1f5f9 !important;
+  border-bottom: 0 !important;
   padding-bottom: 12px !important;
 
   text-align: center !important;
@@ -3134,14 +3264,14 @@ td.exercise-name-cell {
   align-items: center;
   justify-content: center;
 
-  width: 310px;
-  height: 310px;
+  width: 290px;
+  height: 290px;
 
   border: 8px solid var(--secondary);
   border-radius: 50%;
 
   box-sizing: border-box;
-  margin: 0 auto;
+  margin: 30px auto 0;
 
   text-align: center;
   gap: 10px;
@@ -3473,7 +3603,7 @@ td.exercise-name-cell {
   margin-top: 0 !important;
   margin-bottom: 25px !important;
 
-  border-bottom: 2px solid #f1f5f9 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
   padding-bottom: 12px !important;
 
   text-align: center !important;
@@ -3509,6 +3639,8 @@ td.exercise-name-cell {
 
 .metrics-chart-container h3 {
   text-align: center !important;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #dbe3ec;
 }
 
 /* Individual Metric Cards */
@@ -3639,6 +3771,14 @@ td.exercise-name-cell {
   border-color: var(--secondary);
   color: var(--secondary);
   transform: scale(1.05);
+}
+
+/* The cards keep their 30px inset on iPhone SE-width screens. Remove only
+   the filter row's extra side padding so all four period controls stay inline. */
+@media (max-width: 400px) {
+  .distributionGrapButtonRow {
+    padding-inline: 0;
+  }
 }
 
 .year-selector {
@@ -4414,6 +4554,18 @@ td.exercise-name-cell {
     width: max-content !important;
     min-width: 0;
     margin-block: clamp(0.5rem, 2vw, 0.9rem);
+  }
+
+  @media (max-width: 400px) {
+    .table-container .workout-log-table {
+      zoom: 0.67;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .table-container .workout-log-table {
+      zoom: 0.64;
+    }
   }
 
   .workout-log-table th {
@@ -5308,11 +5460,25 @@ td.exercise-name-cell {
 
 .addWorkoutTable th.sets-header,
 .addWorkoutTable td.sets-cell {
-  width: 600px;
-  min-width: 600px;
+  width: var(--details-region-width, 600px);
+  min-width: var(--details-region-width, 600px);
   padding: 0 !important;
   
 }
+
+.workout-log-table:not(.addWorkoutTable--rounds):not(.cardio-only-table) > tbody > tr > th:first-child,
+.workout-log-table:not(.addWorkoutTable--rounds) .exercise-name-cell {
+  width: var(--name-column-width, 150px);
+  min-width: var(--name-column-width, 150px);
+  max-width: var(--name-column-width, 150px);
+}
+
+/* Match standard workout width: Name, Per Round, and Rounds are 250px each. */
+.addWorkoutTable--rounds > colgroup > col:nth-child(1),
+.addWorkoutTable--rounds > colgroup > col:nth-child(4) { width: 250px; }
+.addWorkoutTable--rounds > colgroup > col:nth-child(2),
+.addWorkoutTable--rounds > colgroup > col:nth-child(3) { width: 125px; }
+.addWorkoutTable--rounds .cardio-cell { width: auto; min-width: 0; }
 
 .addWorkoutTable th.sets-header .set-columns,
 .addWorkoutTable td.sets-cell .set-columns {
@@ -5721,4 +5887,369 @@ body.welcome-page {
 
 .login-card {
     zoom: 1.22;
+}
+
+/* The shared .unit rule defaults to a full-height input-cell label. In the
+   name column it must remain a single label row. */
+.workout-log-table .unit.exercise-type-label {
+  height: auto;
+  flex: none;
+}
+
+/* Both screens use the same standard-table width; max-width keeps it fluid
+   inside a narrower component. */
+.addWorkout .workout-log-table:not(.addWorkoutTable--rounds),
+.viewWorkouts .workout-log-table:not(.addWorkoutTable--rounds) {
+  width: 750px;
+  max-width: 100%;
+}
+
+.addWorkout .addWorkoutTable--rounds,
+.viewWorkouts .addWorkoutTable--rounds {
+  width: 750px;
+  max-width: 100%;
+}
+
+/* The shared mobile zoom scales the same 750px source width for every
+   workout-table variant, preventing cardio-only and set tables from sizing
+   themselves from different intrinsic content widths. */
+@media (max-width: 768px) {
+  .table-container .workout-log-table:not(.addWorkoutTable--rounds) {
+    width: 750px !important;
+    max-width: none !important;
+  }
+}
+
+/* One shared label-row height keeps type labels aligned with the unit labels
+   in set, timed, and cardio cells at every breakpoint. */
+.workout-log-table {
+  --exercise-label-row-height: 1.5rem;
+}
+
+.workout-log-table .unit.exercise-type-label,
+.workout-log-table .inputWithUnit > .unit,
+.workout-log-table .duration-labels > .unit {
+  height: var(--exercise-label-row-height);
+  min-height: var(--exercise-label-row-height);
+  flex: 0 0 var(--exercise-label-row-height);
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.workout-log-table .duration-labels {
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.workout-log-table .duration-labels > .unit {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+/* Cardio rows may grow when an exercise name wraps. Stretch every cardio
+   column to the row height so their label rows remain perfectly aligned. */
+.workout-log-table .cardio-cell {
+  height: 1px;
+  box-sizing: border-box;
+}
+
+.workout-log-table .cardio-inputs,
+.workout-log-table .cardio-inputs > .inputWithUnit {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.workout-log-table .cardio-inputs {
+  align-items: stretch;
+}
+
+/* Component headings share the Weight Tracker / Workout Stats type treatment
+   at every viewport size. The calendar label is the calendar's heading. */
+.userStats h2,
+.dashboard h2,
+.workout-selector-container h2,
+.create-workout-form .form-header h2 {
+  font-family: inherit !important;
+  font-size: 1.6rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+  text-align: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 25px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+}
+
+/* Calendar navigation is a button, so retain its calendar-specific behavior
+   while using the shared heading presentation above. */
+.react-calendar__navigation__label {
+  font-family: inherit !important;
+  font-size: 1.6rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+  text-align: center !important;
+  margin: 0 !important;
+  padding-bottom: 12px !important;
+  border-bottom: 0 !important;
+  background: transparent;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  cursor: default !important;
+}
+
+/* The month label sits between navigation arrows, so its own border cannot
+   reach the calendar edges. Draw the shared divider from the navigation bar
+   instead, within the calendar's existing horizontal padding. */
+.react-calendar__navigation::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  height: 1px;
+  background: #cbd5e1;
+}
+
+@media (max-width: 600px) {
+  .userStats h2,
+  .dashboard h2,
+  .workout-selector-container h2,
+  .create-workout-form .form-header h2,
+  .react-calendar__navigation__label {
+    font-size: 1.5rem !important;
+  }
+
+  .react-calendar__navigation::after {
+    bottom: 6px;
+  }
+}
+
+.addWorkout .workout-date-picker .date-input {
+  width: 270px;
+}
+
+/* Give the Add Workout date the same quiet heading divider used elsewhere. */
+.addWorkout .workout-date-picker {
+  padding-bottom: 12px;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+/* Match native selects: the exercise chooser overlays the form and does not
+   reflow the rows beneath it. */
+.exercise-input-wrapper.is-open {
+  z-index: 30;
+}
+
+.exercise-input-wrapper .exercise-selector {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  margin-top: 0;
+  width: calc(200% + 12px);
+  z-index: 1000;
+}
+
+/* The exercise-type menu uses the same custom popup as the name/category
+   chooser, avoiding the browser-controlled native select menu. */
+.exercise-type-wrapper {
+  position: relative;
+  z-index: 20;
+}
+
+.exercise-type-wrapper.is-open {
+  z-index: 30;
+}
+
+.exercise-type-wrapper .exercise-type-select {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.exercise-type-wrapper .exercise-selector {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  margin-top: 0;
+  z-index: 1000;
+}
+
+.exercise-type-option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 500;
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .exercise-type-wrapper .exercise-selector {
+    width: 100% !important;
+  }
+}
+
+/* The native picker indicator previously inherited scale transforms from the
+   general date-input rules. Keep it at its real size so it stays centered in
+   the compact Add Workout date field. */
+.addWorkout .workout-date-picker .date-input::-webkit-calendar-picker-indicator {
+  width: 1.65rem !important;
+  height: 1.65rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateY(1px) !important;
+  vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  .addWorkout .workout-date-picker {
+    margin-bottom: 0;
+    transform: translateY(2px);
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-calendar-picker-indicator {
+    width: 1.45rem !important;
+    height: 1.45rem !important;
+  }
+
+  .addWorkout .workout-log-table {
+    margin-top: 0 !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .addWorkout .workout-date-picker .date-input,
+  .addWorkout .workout-date-picker .date-input::-webkit-date-and-time-value {
+    /* Native date segments render smaller than regular heading text. */
+    font-size: 1.75rem !important;
+    font-weight: 800 !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input {
+    width: 270px;
+    padding-right: 2.525rem !important;
+    padding-left: 0 !important;
+    text-align: right !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-date-and-time-value,
+  .addWorkout .workout-date-picker .date-input::-webkit-datetime-edit,
+  .addWorkout .workout-date-picker .date-input::-webkit-datetime-edit-fields-wrapper {
+    padding: 0 !important;
+    text-align: right !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-calendar-picker-indicator {
+    transform: translateX(4px) translateY(0) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .addWorkout .workout-date-picker .date-input,
+  .addWorkout .workout-date-picker .date-input::-webkit-date-and-time-value {
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input {
+    height: 1.75rem !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-calendar-picker-indicator {
+    width: 1.65rem !important;
+    height: 1.65rem !important;
+  }
+}
+
+/* Align every main card's first heading with the Add Workout date-picker
+   inset: 30px on larger screens and 12px on mobile. */
+.viewWorkouts {
+  padding-top: 6px;
+}
+
+.workoutTypes {
+  /* The selector contributes its own 8px top padding. */
+  padding-top: 22px;
+}
+
+.createWorkout,
+.userStats,
+.dashboard {
+  padding-top: 30px;
+}
+
+/* The card supplies the shared top inset, so the inner form does not add one. */
+.create-workout-form {
+  padding: 0 0 20px;
+}
+
+@media (max-width: 768px) {
+  /* Add the same extra breathing room above every mobile component title. */
+  .addWorkout {
+    padding-top: 20px !important;
+  }
+
+  .viewWorkouts {
+    /* The calendar adds its own 5px inset and vertically centers its label. */
+    padding-top: 10px;
+  }
+
+  .workoutTypes,
+  .createWorkout,
+  .userStats {
+    padding-top: 22px;
+  }
+
+  .workout-selector-container {
+    padding-top: 0;
+  }
+
+  .dashboard {
+    padding-top: 22px !important;
+  }
+}
+
+/* Keep the Weight Tracker and Workout Stats cards aligned with the shared
+   30px content inset used by the other large components. */
+.userStats,
+.dashboard {
+  padding: 30px;
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 30px !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input {
+    width: 260px !important;
+    /* Reserve the icon's space, then pack the native date segments against it. */
+    padding-right: 2.525rem !important;
+    padding-left: 0 !important;
+    text-align: right !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-date-and-time-value,
+  .addWorkout .workout-date-picker .date-input::-webkit-datetime-edit,
+  .addWorkout .workout-date-picker .date-input::-webkit-datetime-edit-fields-wrapper {
+    padding: 0 !important;
+    text-align: right !important;
+  }
+
+  .addWorkout .workout-date-picker .date-input::-webkit-calendar-picker-indicator {
+    transform: translateX(4px) translateY(0) !important;
+  }
+
+  /* Match the Add Workout date, calendar, template, and form title inset. */
+  .userStats,
+  .dashboard {
+    padding-top: 22px !important;
+  }
 }

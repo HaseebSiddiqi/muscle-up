@@ -13,7 +13,16 @@ const TYPE_ORDER = {
     cardio: 3
 };
 
+const EXERCISE_TYPE_LABELS = {
+    weight_reps: "Weighted",
+    reps: "Bodyweight",
+    time: "Duration",
+    cardio: "Cardio"
+};
+
 const createWorkoutId = () => Date.now().toString();
+
+
 
 /* ============================================================
    REUSABLE INPUT COMPONENTS
@@ -47,6 +56,25 @@ function UnitInput({
         </div>
     );
 }
+
+function ExerciseNameCell({ exercise, showTypeLabel = false }) {
+    return (
+        <td className="exercise-name-cell">
+            <div className="exercise-name-wrapper">
+                {showTypeLabel && (
+                    <div className="unit exercise-type-label">
+                        {EXERCISE_TYPE_LABELS[exercise.type]}
+                    </div>
+                )}
+                <div className="exercise-name-content">
+                    {exercise.name}
+                </div>
+            </div>
+        </td>
+    );
+}
+
+
 
 function DurationInputs({
     minutes,
@@ -371,6 +399,7 @@ export default function Add_workouts({
         }));
     };
 
+
     const updateRounds = (
         field,
         value
@@ -571,6 +600,32 @@ export default function Add_workouts({
         getLocalDate
     ]);
 
+
+    /* 
+        Close Workout
+    */
+    const handleClose = () => {
+        const hasLoggedData = newWorkout.exercises.some(exercise => {
+            if (exercise.sets) {
+                return exercise.sets.some(set => isSetFilled(set));
+            }
+
+            const { name, type, ...values } = exercise;
+
+            return isSetFilled(values);
+        }) || newWorkout.rounds?.count != null;
+
+        if (hasLoggedData) {
+            const confirmed = window.confirm(
+                "Are you sure you want to close this workout? Your workout timer will reset, but your logged entries will be preserved."
+            );
+
+            if (!confirmed) return;
+        }
+
+        onSuccess();
+    };
+
     /* ========================================================
        FETCH WORKOUTS
        ======================================================== */
@@ -658,38 +713,44 @@ export default function Add_workouts({
     };
 
     const delSets = () => {
-        updateWorkout(prev => {
-            const exercises =
-                prev.exercises.filter(
-                    ex => ex.type !== "cardio"
-                );
+    const exercises = newWorkout.exercises.filter(
+        ex => ex.type !== "cardio"
+    );
 
-            if (
-                exercises.length === 0 ||
-                exercises[0].sets.length <= 1
-            ) {
-                return prev;
-            }
+    if (
+        exercises.length === 0 ||
+        exercises.some(ex => ex.sets.length <= 1)
+    ) {
+        return;
+    }
 
-            return {
-                ...prev,
-                exercises:
-                    prev.exercises.map(
-                        exercise =>
-                            exercise.type ===
-                                "cardio"
-                                ? exercise
-                                : {
-                                    ...exercise,
-                                    sets: exercise.sets.slice(
-                                        0,
-                                        -1
-                                    )
-                                }
-                    )
-            };
-        });
-    };
+    const hasSet = exercises.some(exercise => {
+        const lastSet = exercise.sets[exercise.sets.length - 1];
+        return isSetFilled(lastSet);
+    });
+
+   
+
+    if (hasSet) {
+        const confirmed = window.confirm(
+            "This set contains logged data. Are you sure you want to delete it?"
+        );
+
+        if (!confirmed) return;
+    }
+
+    updateWorkout(prev => ({
+        ...prev,
+        exercises: prev.exercises.map(exercise =>
+            exercise.type === "cardio"
+                ? exercise
+                : {
+                    ...exercise,
+                    sets: exercise.sets.slice(0, -1)
+                }
+        )
+    }));
+};
 
     /* ========================================================
        VALIDATION
@@ -924,7 +985,7 @@ export default function Add_workouts({
                         prevExercise?.calories
                     }
                     step="1"
-                    unit="cals"
+                    unit="kcal"
                     showUnit={showUnits}
                     onChange={e =>
                         updateCardio(
@@ -984,7 +1045,10 @@ export default function Add_workouts({
                     updateDate(e.target.value)
                 }
                 className="date-input"
+
             />
+            
+
         </div>
     );
 
@@ -1200,15 +1264,10 @@ export default function Add_workouts({
                                         exerciseIndex
                                     }
                                 >
-                                    <td className="exercise-name-cell">
-                                        <div className="exercise-name-wrapper">
-                                            <div className="exercise-name-content">
-                                                {
-                                                    exercise.name
-                                                }
-                                            </div>
-                                        </div>
-                                    </td>
+                                    <ExerciseNameCell
+                                        exercise={exercise}
+                                        showTypeLabel={showUnits}
+                                    />
 
                                     <td
                                         className="per-round-cell"
@@ -1276,15 +1335,10 @@ export default function Add_workouts({
                                         exerciseIndex
                                     }
                                 >
-                                    <td className="exercise-name-cell">
-                                        <div className="exercise-name-wrapper">
-                                            <div className="exercise-name-content">
-                                                {
-                                                    exercise.name
-                                                }
-                                            </div>
-                                        </div>
-                                    </td>
+                                    <ExerciseNameCell
+                                        exercise={exercise}
+                                        showTypeLabel={index === 0}
+                                    />
 
                                     <td
                                         colSpan={3}
@@ -1506,36 +1560,47 @@ export default function Add_workouts({
 
         const hasNonCardio =
             Boolean(firstNonCardio);
+        const equalColumnCount = hasNonCardio ? setCount + 1 : 4;
+        const nameColumnPercentage = 100 / equalColumnCount;
+        const detailTrackPercentage = (100 - nameColumnPercentage) / 3;
 
         return (
-            <table className={`addWorkoutTable workout-log-table workout-log-table--entry${hasNonCardio ? "" : " cardio-only-table"}`}>
+            <table
+                className={`addWorkoutTable workout-log-table workout-log-table--entry${hasNonCardio ? "" : " cardio-only-table"}`}
+                style={{
+                    "--name-column-width": `${nameColumnPercentage}%`,
+                    "--details-region-width": `${100 - nameColumnPercentage}%`
+                }}
+            >
+                <colgroup>
+                    {hasNonCardio ? (
+                        <>
+                            <col style={{ width: `${nameColumnPercentage}%` }} />
+                            {Array.from({ length: 3 }).map((_, index) => (
+                                <col key={index} style={{ width: `${detailTrackPercentage}%` }} />
+                            ))}
+                        </>
+                    ) : (
+                        Array.from({ length: 4 }).map((_, index) => (
+                            <col key={index} style={{ width: `${nameColumnPercentage}%` }} />
+                        ))
+                    )}
+                </colgroup>
                 <tbody>
                     <tr className={!hasNonCardio ? "cardio-only-header" : undefined}>
-                        <th>
-                            {newWorkout.workoutName}
-                        </th>
-
                         {hasNonCardio ? (
-                            <th colSpan={3} className="sets-header">
-                                <div
-                                    className="set-columns"
-                                    style={{
-                                        gridTemplateColumns: `repeat(${setCount}, minmax(0, 1fr))`
-                                    }}
-                                >
-                                    {Array.from({ length: setCount }).map(
-                                        (_, index) => (
-                                            <span key={index}>
-                                                Set {index + 1}
-                                            </span>
-                                        )
-                                    )}
-                                </div>
-                            </th>
+                            <>
+                                <th>{newWorkout.workoutName}</th>
+                                <th colSpan={3} className="sets-header">
+                                    <div className="set-columns" style={{ gridTemplateColumns: `repeat(${setCount}, minmax(0, 1fr))` }}>
+                                        {Array.from({ length: setCount }).map((_, index) => (
+                                            <span key={index}>Set {index + 1}</span>
+                                        ))}
+                                    </div>
+                                </th>
+                            </>
                         ) : (
-                            <th colSpan={3}>
-                                <span>Cardio Stats</span>
-                            </th>
+                            <th colSpan={4}>{newWorkout.workoutName}</th>
                         )}
 
                     </tr>
@@ -1566,15 +1631,10 @@ export default function Add_workouts({
                                 >
                                     <tr>
 
-                                        <td className="exercise-name-cell">
-                                            <div className="exercise-name-wrapper">
-                                                <div className="exercise-name-content">
-                                                    {
-                                                        exercise.name
-                                                    }
-                                                </div>
-                                            </div>
-                                        </td>
+                                        <ExerciseNameCell
+                                            exercise={exercise}
+                                            showTypeLabel={showUnits}
+                                        />
 
                                         {exercise.type ===
                                             "cardio" ? (
@@ -1687,15 +1747,22 @@ export default function Add_workouts({
     return (
         <>
             <div>
-
+             
                 {feedback && (
                     <h2>{feedback}</h2>
                 )}
 
                 {newWorkout && (
-                    
+                      
                     <div className="table-container">
-                        {renderDate()}
+                        <button type = "button" className="CloseComponent" onClick={handleClose}>
+                        ❌
+                        </button>
+                        {renderDate()
+                          
+                        }
+                        
+                        
                         {newWorkout.isRounds
                             ? renderRoundsWorkout()
                             : renderNormalWorkout()}
